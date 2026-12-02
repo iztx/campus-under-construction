@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;-webkit-font-smoothing:antialiased}img,video{max-width:100%}[hidden]{display:none!important}</style>
+<title>A Campus Under Construction</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a site plan drawn from the real coordinates fills the left; a field-log panel on the right opens per site. Light = drafting vellum, dark = blueprint. */
+:root{
+  --bg:#eef1f3; --paper:#f8f9fa; --ink:#1b2b44; --ink-soft:#56657b; --line:#c3ccd7; --grid:#e3e8ee;
+  --block:#d9e0e8; --block2:#e9edf1; --lawn:#dde8de; --water:#7fa6cf;
+  --accent:#BF5700; --accent-soft:rgba(191,87,0,.16);
+  --display:"Big Shoulders Stencil Display","Arial Narrow",Impact,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1d33; --paper:#132440; --ink:#e4ecf7; --ink-soft:#93a6c2; --line:#34507a; --grid:#1a2d4b;
+  --block:#21406a; --block2:#182f50; --lawn:#173a4a; --water:#4f8fd0;
+  --accent:#BF5700; --accent-soft:rgba(191,87,0,.2); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1d33; --paper:#132440; --ink:#e4ecf7; --ink-soft:#93a6c2; --line:#34507a; --grid:#1a2d4b;
+  --block:#21406a; --block2:#182f50; --lawn:#173a4a; --water:#4f8fd0;
+  --accent:#BF5700; --accent-soft:rgba(191,87,0,.2); color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:28px}
+
+header{display:grid;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:18px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:6px 18px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,7vw,84px);line-height:.92;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+h1 span{color:var(--accent)}
+.rq{max-width:68ch;margin:0;font-size:17px;color:var(--ink)}
+.rq em{color:var(--ink-soft)}
+
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:880px){.main{grid-template-columns:1fr}}
+
+.mapbox{position:relative;background:var(--paper);border:1.5px solid var(--ink);min-width:0}
+.mapbox svg{display:block;width:100%;height:auto}
+.maplegend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;border-top:1px solid var(--line);padding:8px 12px;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
+
+.gridln{stroke:var(--grid);stroke-width:1}
+.street{stroke:var(--line);stroke-width:8;fill:none;stroke-linecap:butt}
+.street.major{stroke-width:13}
+.street.drive{stroke-width:5}
+.walk{stroke:var(--ink-soft);stroke-width:3;stroke-dasharray:1 6;stroke-linecap:round;fill:none;opacity:.8}
+.creek{stroke:var(--water);stroke-width:3.5;fill:none;stroke-linejoin:round}
+.lawn{fill:var(--lawn)}
+.blk2{fill:var(--block2)}
+.bldg{fill:var(--block);stroke:var(--ink-soft);stroke-width:.8;stroke-linejoin:round}
+.tower{fill:var(--ink)}
+.fountain{fill:var(--water)}
+.slabel{font-family:var(--mono);font-size:11.5px;fill:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.blabel{font-family:var(--mono);font-size:10.5px;font-weight:500;fill:var(--ink);letter-spacing:.06em;pointer-events:none}
+.bldg.site{stroke:var(--ink);stroke-width:1.1}
+.bldg.build{fill:url(#hatch);stroke:var(--accent);stroke-width:1.8}
+.hatch-bg{fill:var(--paper)} .hatch-ln{fill:var(--accent);opacity:.75}
+.blabel{paint-order:stroke;stroke:var(--block);stroke-width:2.5px}
+.wlabel{font-family:var(--body);font-style:italic;font-size:12px;fill:var(--ink-soft);paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.clabel{font-family:var(--body);font-style:italic;font-size:12px;fill:var(--water)}
+.tick{font-family:var(--mono);font-size:11px;fill:var(--ink-soft)}
+.tick.grid{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.ink{fill:var(--ink)} .inkline{stroke:var(--ink);fill:none}
+
+.pin{cursor:pointer;outline:none}
+.pin .ring{fill:none;stroke:var(--accent);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.pin .dot{fill:var(--paper);stroke:var(--accent);stroke-width:4}
+.pin .num{font-family:var(--mono);font-size:12px;font-weight:500;fill:var(--accent);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin .plabel{font-family:var(--display);font-weight:600;font-size:22px;fill:var(--ink);letter-spacing:.02em;text-transform:uppercase;paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round}
+.pin:hover .dot,.pin:focus-visible .dot,.pin.active .dot{fill:var(--accent)}
+.pin:hover .num,.pin:focus-visible .num,.pin.active .num{fill:var(--paper)}
+.pin:focus-visible .dot{stroke:var(--ink);stroke-width:5}
+.pin.minor .dot{stroke-width:3}
+.pin .num.small{font-size:8.5px}
+@media (prefers-reduced-motion:no-preference){
+  .pin .ring{animation:ripple 3.2s ease-out infinite}
+  .pin .ring.r2{animation-delay:1.06s}.pin .ring.r3{animation-delay:2.13s}
+}
+@keyframes ripple{0%{transform:scale(.35);opacity:.85}100%{transform:scale(1);opacity:0}}
+
+.preview{position:absolute;pointer-events:none;width:220px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--accent);padding:10px;font-size:13px;display:grid;gap:6px;z-index:2}
+.preview .pt{font-family:var(--display);font-weight:600;font-size:20px;line-height:1;text-transform:uppercase}
+.preview video{width:100%;display:block;background:var(--block)}
+.wave{display:block;width:100%;height:46px}
+.wave rect{fill:var(--accent)}
+.preview .pm{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+
+.panel{background:var(--paper);border:1.5px solid var(--ink);display:grid;min-width:0}
+.detail{grid-column:1/-1;background:var(--paper);border:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}
+.detail .sec{border-bottom:0;border-right:1px solid var(--line);align-content:start;padding:16px 20px}
+.detail .sec:last-child{border-right:0}
+@media (max-width:1000px){.detail{grid-template-columns:1fr}.detail .sec{border-right:0;border-bottom:1px solid var(--line)}.detail .sec:last-child{border-bottom:0}}
+.ph{padding:16px 18px 14px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.ph .idx{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ph h2{font-family:var(--display);font-weight:800;font-size:38px;line-height:.95;margin:0;text-transform:uppercase}
+.ph .coord{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0}
+.readings div{padding:10px 18px;display:grid;gap:2px;border-right:1px solid var(--line)}
+.readings div:last-child{border-right:0}
+.readings dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.readings dd{margin:0;font-family:var(--mono);font-size:17px;font-variant-numeric:tabular-nums}
+.sec{padding:14px 18px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0;font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.sec p{margin:0;max-width:65ch}
+.pending{color:var(--ink-soft);font-style:italic}
+.media{aspect-ratio:16/9;max-width:100%;background:var(--block2);border:1px dashed var(--line);display:grid;place-items:center;text-align:center;padding:12px;font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.media video,.media audio{width:100%}
+.media.has{padding:0;border:0;background:#000;display:block}
+.media.has video{display:block;height:100%;object-fit:contain}
+.clip{margin:0;display:grid;gap:6px}
+.clip figcaption{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
+.clip figcaption b{color:var(--accent);font-weight:500}
+.readings dd small{display:block;font-size:12px;color:var(--ink-soft)}
+.readings dd{overflow-wrap:anywhere}
+.readings dt .unit{text-transform:none}
+.lvlnote{margin:0;padding:8px 18px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);max-width:none}
+blockquote{margin:0;padding:2px 0 2px 14px;border-left:3px solid var(--accent)}
+.sec p.who{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.02em}
+.adv-title{display:grid;gap:2px}
+.adv-title span{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.adv{margin:0;display:grid;gap:8px}
+.adv div{display:grid;gap:3px;font-size:14px}
+.adv dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding-top:2px}
+.adv dd{margin:0}
+.adv-src{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+blockquote cite{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+
+.index{display:flex;flex-wrap:wrap;gap:8px}
+.index button{font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:7px 11px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.index button b{color:var(--accent);font-weight:500}
+.index button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.index button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.foot{display:grid;justify-items:center;text-align:center;border-top:1.5px solid var(--ink);padding-top:18px}
+.foot > div{max-width:72ch}
+.foot h3{margin:0 0 8px;font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.foot ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px}
+.foot p{margin:0;font-size:14px;max-width:65ch}
+.foot a{color:inherit;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span>LAH 350 · Final Project</span><span>UT Austin · Fall 2026</span><span>6 field sites</span></div>
+    <h1>A Campus Under <span>Construction</span></h1>
+    <p class="rq">What does UT Austin’s building boom actually sound like? How does construction noise shape the people who hear it, and the space it takes up?</p>
+  </header>
+
+  <nav class="index" id="index" aria-label="Field sites"></nav>
+
+  <div class="main">
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Site plan of the UT Austin campus and West Campus with six field recording sites"></svg>
+      <div class="preview" id="preview" hidden></div>
+    </div>
+    <article class="panel" id="panel" aria-live="polite"></article>
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </div>
+
+  <footer class="foot">
+    <div>
+      <h3>Sources</h3>
+      <ul>
+        <li>Bijsterveld, Karin. <i>Mechanical Sound: Technology, Culture, and Public Problems of Noise in the Twentieth Century.</i> MIT Press, 2008.</li>
+        <li>Bulut, Zeynep. <i>Building a Voice: Sound, Surface, Skin.</i> Goldsmiths Press, 2025.</li>
+        <li>Peterson, Marina. <i>Atmospheric Noise: The Indefinite Urbanism of Los Angeles.</i> Duke University Press, 2021.</li>
+        <li>The University of Texas at Austin, Planning, Design and Construction. “Construction Advisory.”</li>
+      </ul>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ---- Site data: fill in as recordings, notes and transcripts come in ---- */
+const SITES = [
+  {id:"whitis", name:"Whitis Court", lat:30.29036, lon:-97.74031, labelSide:"right",
+   date:"Nov 17, 2026", time:"2:36 PM", peak:"−29.4", avg:"−45.0",
+   media:[{src:"whitis.mp4", preview:"whitis-preview.mp4", caption:"Nov 17 · 2:36 PM · 0:31"}], notes:["As I stand in front of what will soon be ‘UT Austin Whitis Court Residence Hall’, the construction noise is little to none. With the project to be completed in an upcoming semester, the layers of sound are mainly filled with light chatter as students enter and exit Kinsolving, a residential and dining hall on campus. In Fall 2026, the area is nearly silent in the early afternoon. Certainly no drilling or high dB industrial noises were present during my observation.", "However, this sentiment is entirely opposite to what a former Duren resident experienced. As a former Duren resident recalls his experience living in close proximity as the project was still underway (around late 2024 ~ early 2025), both the sonic and physical atmosphere are depicted much differently. With disruptive industrial sounds beginning in the early morning, it was not uncommon for mornings to begin abruptly early.", "Similar to how Bijsterveld describes in Mechanical Sound, how noise affected British painter George Trobridge in that “It was not the sounds of industry at large that caused so much disturbance, but the unnecessary ones at night and in the early morning” (Bijsterveld 2008, 54). Timing of the noise in both instances seems to be a large determinant of whether industrial noise would classify as a disturbance. In cases like the construction of the Whitis Court Residence Hall, two student dormitories surround the area, and stories like these are likely uncommon for those residents during that period."], interviewee:"Lived in Almetris Duren Residence Hall (2624 Whitis Ave) during the 2024–25 academic year", quotes:[{"text": "I lived [in Duren] during my freshman year, fall 2024 to spring 2025, and that’s when they were just starting the demolition [of Whitis Court] and building the new structure. I would be woken up early in the morning by the sounds of construction, or I’d hear it later at night."}, {"text": "On some occasions it would wake me up early, and I wouldn’t feel rested. And in general, we couldn’t use the sidewalk on that side, so we’d have to go to the other side. It just made the whole experience feel more congested, more noisy, and in a way a little bit more stressful."}, {"text": "I haven’t said much about the construction to anyone other than peers, roommates, friends, because I always just accepted that the university needs more dorm space and they need to get it done. This was just something I had to go through to make sure people had a place to live and could succeed in their time here. It was more of a mild inconvenience that added maybe a little bit more ambient stress to my life."}], advisory:{"project": "CP1003754: Whitis Court Residence Hall", "dates": "June 12, 2024 - June 01, 2027", "summary": "The project entails constructing a new seven-story student housing facility for University Housing & Dining at the current LLA through the LLF buildings site on Whitis Avenue.", "impacts": [["Pedestrian impacts", "The sidewalk along Whitis Avenue in front of the LLA through LLF Buildings will be closed throughout the project's duration."], ["Parking impacts", "The parking spaces in front of the LLA through the LLF Buildings will be unavailable."]]}},
+  {id:"bio", name:"BIO Lab Building", lat:30.28753, lon:-97.74058, labelSide:"right",
+   date:"Nov 30, 2026", time:"2:18 PM", peak:"−16.3", avg:"−35.7",
+   media:[{src:"bio.mp4", preview:"bio-preview.mp4", caption:"Nov 30 · 2:18 PM · 0:36"}], notes:["The intersection of 24th Street and Whitis Avenue sits on a construction site that has closed sidewalks and paths that are typically used as a shortcut for pedestrians. Though my recording didn’t depict much audible construction, the physical obstruction caused by the construction site is apparent. Since June 2026, the presence of this site has become a typical sight for many College of Natural Science students.", "A Chemistry ‘27 student recalls the change to her route to class as the construction around the biological laboratories building has blocked off areas she would typically walk in the past. The sound she describes has become predictable and familiar.", "This alludes to ideas mentioned in the 2025 book by Zeynep Bulut titled, Building a Voice: Sound, Surface, Skin, where the ‘electrical walks’ of sound artist Christina Kubisch is illustrated. Bulut argues that these ‘electrical walks’ where devices are used to hear infrastructure are creating a network of speech between internal and external voices (Bulut 2025, 89). Rather than electromagnetic sounds in the case of construction on UT Austin’s campus, the sounds that are heard are industrial machinery that often don’t require field-recording technologies to hear. However, a geophone may be able to capture the vibrations caused by this machinery to be measured and observed clearer. Similar to how Bulut describes “the process of sensing the environment. In such an act, [technologies such as] headphones do not simply function as extended or augmented ears, which isolate and provide an inner escape; they also become navigators to amplify the acoustic environment of the electromagnetic sites” (Bulut 2025, 94).", "Since many students have already accepted construction as a part of their routine campus life, tuning into these sounds rather than tuning them out may provide a new perspective to the sonic environment they experience."], interviewee:"Frequents the area · Chem ’27", quotes:[{"text": "I typically notice construction sounds in the morning or midday on the way to class. There’s a large area that’s blocked off near the BIO building and the Tower. That’s where I’ve noticed construction this semester."}, {"text": "Construction impacts the routes I take to class. Near the BIO laboratories building, I would walk through there to get to class, but now I have to walk around it."}, {"text": "Since construction is something inevitable, and something I’m used to, especially over these years, the sound doesn’t impact me as much. I don’t typically mention it to anyone, just to my friends as a complaint. Even in West Campus, there’s always construction going on. I feel like it’s become an integral part of my day and what I see on a daily basis."}], advisory:{"project": "Biological Laboratories (BIO) Building Restoration", "dates": "June 22, 2026 - August 31, 2028", "summary": "Please be aware of ongoing changes to traffic flow, pedestrian routes, and parking around the Biological Laboratories (BIO) Building as restoration work is planned from June 22 and continuing through Summer 2028.", "impacts": [["Pedestrian impacts", "Several sidewalks around BIO will be closed, including: The south side of West 24th Street; The west side of University Avenue; The east side of Whitis Avenue. There are no ADA impacts associated with this work."], ["Parking impacts", "D+/F spots, F15 spots, and two loading zones will be unavailable on the streets surrounding the BIO Building."]]}},
+  {id:"tower", name:"UT Tower", lat:30.28585, lon:-97.73898, labelSide:"right",
+   date:"Nov 16, 2026", time:"3:40 PM", peak:"−16.9", avg:"−31.0",
+   media:[{src:"tower.mp4", preview:"tower-preview.mp4", caption:"Nov 16 · 3:40 PM · 0:31"}], notes:["Arguably one of the most distinguishable physical features of UT Austin’s campus is the Tower. Sitting in the heart of campus, naturally its current state of renovation can’t go unnoticed. As of November 2026, the main building is almost entirely covered in scaffolding and is almost unrecognizable to the tower many students are familiar with from previous semesters.", "Although the visual of the tower under construction is only an aesthetic gripe, the construction sounds from the 307-foot-tall Tower also affect the students and faculty at the university. An International Relations and Global Studies Sophomore shared with me how the construction not only blocks off her access to certain areas of campus, but the industrial sound of drilling can also be heard as she commutes to classes.", "A construction advisory listed on UT Austin’s website states: “Throughout multiple stages of restoration, there may be noise impacts, such as sandblasting during abatement. The sound will carry through open areas and into closed offices” (UT Austin Planning, Design and Construction). As stated, the noise impacts carry into closed spaces and can be heard through buildings. Professor Marina Peterson describes this sonic leakage by depicting how certain sounds can “[disrupt] communication and concentration. [Also, how it] reveals the permeability of buildings…” (Peterson 2021, 7).", "These observations can be argued to speak to the level of sound created by the construction of the tower, as well as the sonic isolation (or lack thereof) of UT’s buildings."], interviewee:"Frequents the area · IRG ’29", quotes:[{"text": "Wherever you’re walking on campus, you can hear drilling, just the sounds of construction in general. A lot of times in the morning, it’s especially loud. Living off campus, it doesn’t really affect students as much, but I can see how, in an on-campus dorm, the sounds of construction might wake you up."}, {"text": "It’s kind of a weird situation we’re in. Everybody wants the campus to look beautiful, but at the same time, a lot of people don’t like the construction. It’s very unpopular, because you have to take different routes going to class sometimes, because sidewalks are blocked off."}, {"text": "There are some places that are closed down, like the Tower. It’s not as open anymore, and half of the library’s under construction. It kind of sucks being a student and not having access to some places on campus, but it’s understandable why it is that way. We all want our campus to look beautiful, but we also want to enjoy the beauty now while we’re here."}], advisory:{"project": "Main Building and Tower Restoration", "dates": "", "summary": "The University of Texas at Austin is launching a multiyear effort to restore, revitalize and reimagine its historic Tower, an iconic, enduring symbol of the University.", "impacts": [["Project timeline", "Exterior restoration of both the Main Building and the Tower is expected to be complete in Spring 2028."], ["Pedestrian impacts", "Exiting from the building will remain unaffected, but entering the building from the north side will be unavailable for the project's duration. Wheelchair-accessible entrances and exits will remain available at the east and west entries."], ["Parking impacts", "The north parking lot will be closed beginning December 2024 through the duration of the project."], ["Noise", "Throughout multiple stages of restoration, there may be noise impacts, such as sandblasting during abatement. The sound will carry through open areas and into closed offices."]]}},
+  {id:"rlp", name:"RLP / East Mall", lat:30.28546, lon:-97.73533, labelSide:"right", extra:[{lat:30.28544, lon:-97.73692, label:"Recording 2"}],
+   date:"Nov 11–12, 2026", time:"2 recordings", peak:"−13.3", avg:"−32.1", peak2:"−10.2", avg2:"−27.8",
+   media:[{src:"rlp.mp4", preview:"rlp-preview.mp4", caption:"At the site coordinates · Nov 11 · 12:00 PM · 0:31"},
+     {src:"rlp-speedway.mp4", preview:"rlp-speedway-preview.mp4", caption:"Closer to Speedway as a truck moves down East Mall · Nov 12 · 1:07 PM · 0:19"}], notes:"**Refining listening notes**", interviewee:"Attends class in JGB · Econ ’27", quotes:[{"text": "I have a class right here in the geoscience building, and sometimes it gets really overpacked. There’s only one way in and out, and it gets very jammed. You have to wait in the corner trying to get into the room."}, {"text": "Other than that, it doesn’t bother me, because I haven’t heard it in class."}, {"text": "I feel like they could be cleaner, or more organized, with [construction] projects. Today, coming back from class, it was open toward the end and there was a lot of mud. I was thinking about safety for students, because I don’t know if a truck was going out or coming back. I feel like it shouldn’t be open."}], advisory:{"project": "East Mall Improvements", "dates": "May 12, 2025 - January 31, 2027", "summary": "Winship Circle has been demolished and is being transformed into a pedestrian-friendly space with ADA walkways.", "impacts": [["Pedestrian impacts", "Access to the East Mall will be available via the north side of WIN, including a temporary ramp at Jackson School of Geosciences (JGB)."], ["Parking impacts", "Parking is unavailable."], ["Deliveries", "Starting Nov. 16, construction materials will be delivered periodically to the site by 18-wheeler trucks between 5 and 8 a.m. for the duration of the project."]]}},
+  {id:"belmont", name:"Belmont Hall", lat:30.28353, lon:-97.73392, labelSide:"right",
+   date:"Nov 20, 2026", time:"10:02 AM", peak:"−5.2", avg:"−23.6",
+   media:[{src:"belmont.mp4", preview:"belmont-preview.mp4", caption:"Nov 20 · 10:02 AM · 0:31"}], notes:"**Refining listening notes**", interviewee:"UT Athletics tutor · SDS ’27", quotes:[{"text": "I usually hear the construction noise whenever I walk past the stadium on my way to work. I definitely notice it, but it’s not really disturbing."}, {"text": "It doesn’t really affect me because I only hear it when I’m walking by. I’m just passing through, so it doesn’t interrupt my studying or anything else."}, {"text": "I haven’t told anybody about it, because it doesn’t really bother me. I just walk past it, so I’ve never felt the need to say anything about it."}], advisory:{"project": "Bellmont Hall Renovation", "dates": "July 01, 2024 - May 31, 2027", "summary": "The interior of Bellmont Hall on the first three levels is being renovated to better meet the needs of the UT Austin Department of Kinesiology and Health Education (KHE).", "impacts": []}},
+  {id:"mulva", name:"Mulva Hall", lat:30.282389, lon:-97.739610, labelSide:"right", mapAt:[508,1496] /* drawn at University Ave & 20th St */,
+   date:"Nov 30, 2026", time:"1:53 PM", peak:"−6.8", avg:"−30.1",
+   media:[{src:"mulva.mp4", preview:"mulva-preview.mp4", caption:"Nov 30 · 1:53 PM · 0:41"}], notes:["While UT Austin invests a significant amount to preserve historical architecture, there’s still an active initiative to build new buildings to improve and expand the campus. Mulva Hall, named after leading donors Miriam and Jim Mulva, is a current construction site projected to be completed in Fall 2028 and will be the new headquarters for the undergraduate McCombs School of Business. At the intersection of 20th Street and University Avenue, this area receives a vast amount of foot traffic. Significant structures nearby are the SZB, PCL, and AT&T buildings where students, faculty, and professionals frequent. As well as the sorority homes of Kappa Kappa Gamma and Alpha Phi.", "The recording captures the physical movement of lifts and cranes, as well as the audible industrial sounds of machinery from the construction site heard from across the street.", "After speaking with a Human Development and Family Sciences (HDFS) major at the University of Texas, I was able to gain a perspective that was outside of my scope of observation captured in the recording. The student describes how the sounds of construction have become a usual part of her campus experience. She notices the construction mainly around the mornings, but oftentimes these sounds are tuned out.", "The initiator of the World Soundscape Project Raymond Murray Schafer described in Bijsterveld’s Mechanical Sound, designed parameters around ‘keynote sounds’ which are, “sounds ‘heard by a particular society continuously or frequently enough to form a background against which other sounds are perceived’” (Bijsterveld 2008, 22–23). An overlapping sentiment of construction on campus is the expectation of sound and the normalcy of obstructions both sonically and physically.", "The unique nature of the Mulva Hall construction project is that it will create new facilities and house programs that improve campus life while in the meantime construction hinders fluidity in typical campus activities."], interviewee:"Frequents the area · HDFS ’27", quotes:[{"text": "I’m not really on campus, but whenever I do get to campus, I notice construction typically in the earlier mornings. I have one class at 9:30 or 10, and when I go over to that side, I notice construction around that time or a little bit after."}, {"text": "Honestly, it doesn’t really affect me. Sometimes I hear it, but I’m pretty good at tuning things out. In terms of routes, when there’s construction on campus, it sucks having to navigate a different route, but you just gotta do what you gotta do."}, {"text": "I’ve never talked to anyone about the construction on campus, because I don’t really care that much. One thing I will say, though, not about buildings specifically: the Tower. That sucks, because I’ve only ever seen it [under construction] since my freshman year, and I’m about to graduate and it’s still not done."}], advisory:{"project": "102-1422 Mulva Hall", "dates": "June 14, 2024 - February 01, 2028", "summary": "The Dobie Center garage phase has been completed; making way for the next phase, which is the installation of underground utility infrastructure for the new Undergraduate School of Business.", "impacts": [["Pedestrian impacts", "Pedestrians will be rerouted to the west side of Whitis Avenue, the south side of 20th Street, and the east side of University Avenue due to sidewalk closures."], ["Parking impacts", "Street parking will be unavailable on the east side of Whitis Ave, the north side of 20th Street, and the west side of University Avenue."]]}}
+];
+/* media: list of field recordings, each {src, preview (short muted hover clip), caption} */
+
+/* ---- Projection: buildings traced from the UT campus map (north-up, ~0.583 m per traced pixel).
+   Traced pixel (548,800) = UT Tower 30.28616, -97.73937. Map frame covers traced x -120..1930, y -451..1720. ---- */
+const K=0.5, X0=-120, Y0=-451, XMAX=1930, YMAX=1780;
+const W=(XMAX-X0)*K, H=(YMAX-Y0)*K;
+const PXM=K/0.583; /* view units per metre */
+const px=lon=>548+(lon+97.73937)/6.06e-6, py=lat=>800+(30.28616-lat)/5.25e-6;
+const vx=x=>(x-X0)*K, vy=y=>(y-Y0)*K;
+const X=lon=>vx(px(lon)), Y=lat=>vy(py(lat));
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,attrs={},parent)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n};
+const txt=(parent,attrs,s)=>{const t=el("text",attrs,parent);t.textContent=s;return t};
+const d=(a,close)=>{let o="";for(let i=0;i<a.length;i+=2)o+=(i?"L":"M")+vx(a[i]).toFixed(1)+","+vy(a[i+1]).toFixed(1);return o+(close?"Z":"")};
+const S2=a=>a.map((v,i)=>i%2?v-741:v-442); /* second screenshot → main frame */
+const bbox=a=>{let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(let i=0;i<a.length;i+=2){x1=Math.min(x1,a[i]);x2=Math.max(x2,a[i]);y1=Math.min(y1,a[i+1]);y2=Math.max(y2,a[i+1]);}return[(x1+x2)/2,(y1+y2)/2]};
+const svg=document.getElementById("map");
+svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+svg.insertAdjacentHTML("afterbegin",'<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="hatch-bg"/><rect width="3" height="7" class="hatch-ln"/></pattern></defs>');
+
+/* grid every 0.002° */
+const g0=el("g",{},svg),gt=el("g",{});
+for(let lon=-97.742;lon<=-97.728;lon+=0.002){const x=X(lon);if(x<4||x>W-4)continue;el("line",{x1:x,y1:0,x2:x,y2:H,class:"gridln"},g0);
+  txt(gt,{x:x+4,y:H-8,class:"tick grid"},Math.abs(lon).toFixed(3)+"°W");}
+for(let lat=30.280;lat<=30.2925;lat+=0.002){const y=Y(lat);if(y<14||y>H-20)continue;el("line",{x1:0,y1:y,x2:W,y2:y,class:"gridln"},g0);
+  txt(gt,{x:6,y:y-5,class:"tick grid"},lat.toFixed(3)+"°N");}
+
+/* lawns, courtyards, water */
+const gl=el("g",{},svg);
+[[440,895,640,895,640,1005,440,1005],[475,1050,578,1050,578,1238,475,1238],[470,700,640,700,640,742,470,742]]
+  .forEach(a=>el("path",{d:d(a,1),class:"lawn"},gl));
+
+/* streets */
+const gs=el("g",{},svg),gsl=el("g",{});
+const STREETS=[
+  /* [points, class, label, label x, label y, rotate] */
+  [[118,-451,118,1720],"street major","Guadalupe St",118,1450,-90],
+  [[-120,100,258,100,700,124,900,146,1200,180,1930,190],"street major","Dean Keeton St",1040,163,7],
+  [[118,-311,935,-311],"street","",0,0,0],
+  [[434,-451,434,100],"street","Whitis Ave",434,-230,-90],
+  [[603,-451,603,425],"street","University Ave",603,-120,-90],
+  [[945,-451,945,568],"street","Speedway",945,-200,-90],
+  [[945,1312,945,1720],"street","Speedway",945,1560,-90],
+  [[1335,-451,1335,186,1380,300,1480,480,1512,620,1500,980,1470,1090,1462,1400,1455,1720],"street","San Jacinto Blvd",1505,800,-90],
+  [[1930,430,1800,560,1755,700,1745,975],"street","Robert Dedman Dr",1750,840,-90],
+  [[1500,975,1930,975],"street","23rd St",1840,975,0],
+  [[118,555,900,568,1300,590,1508,595],"street","24th St",1180,587,0],
+  [[118,1228,650,1281,950,1312,1300,1322,1462,1325],"street","21st St",820,1299,6],
+  [[118,985,420,988,580,1018,700,1022,780,1045,937,1050],"street drive","",0,0,0],
+  [[118,1475,300,1486,600,1502],"street drive","20th St",200,1481,3],
+  [[508,1268,508,1780],"street","University Ave",508,1660,-90],
+  [[400,520,405,690,470,705,700,725,760,760,785,860,785,960,780,1045],"street drive","Inner Campus Dr",270,986,0]
+];
+STREETS.forEach(([a,cls,name,lx,ly,rot])=>{el("path",{d:d(a),class:cls},gs);
+  if(name){const x=vx(lx),y=vy(ly);txt(gsl,{x,y,class:"slabel","text-anchor":"middle","dominant-baseline":"central",transform:`rotate(${rot} ${x} ${y})`},name);}});
+txt(gsl,{x:W-10,y:vy(975)-14,class:"slabel","text-anchor":"end"},"I-35 →");
+
+/* walkways */
+const gk=el("g",{},svg);
+[[140,858,475,858],[620,830,760,831,785,860,945,912,1490,922],[945,568,945,1312],[548,898,548,1230]]
+  .forEach(a=>el("path",{d:d(a),class:"walk"},gk));
+txt(gsl,{x:vx(300),y:vy(858)-8,class:"wlabel","text-anchor":"middle"},"West Mall");
+txt(gsl,{x:vx(1400),y:vy(920)-8,class:"wlabel","text-anchor":"middle"},"East Mall");
+{const x=vx(945)+9,y=vy(1130);txt(gsl,{x,y,class:"wlabel","text-anchor":"middle",transform:`rotate(90 ${x} ${y})`},"Speedway Mall");}
+{const x=vx(505),y=vy(1150);txt(gsl,{x,y,class:"wlabel","text-anchor":"middle","dominant-baseline":"central",transform:`rotate(-90 ${x} ${y})`},"South Mall");}
+
+/* buildings: [code (blank = no label), outline in traced pixels] */
+const BLD=[
+  /* north of Dean Keeton */
+  ["ADH",S2([722,470,780,452,860,465,855,560,725,555])],
+  ["",S2([705,568,857,568,857,705,705,705])],
+  ["DMC",S2([705,718,832,730,828,770,780,770,776,806,700,800])],
+  ["KIN",S2([905,630,965,628,965,660,1022,652,1025,700,988,705,1000,760,1015,800,960,818,900,820,895,762,905,705,890,662])],
+  ["TSG",S2([1088,487,1180,492,1175,615,1085,612])],
+  ["",S2([1160,632,1210,632,1210,655,1160,655])],
+  ["ASE",S2([1265,532,1332,532,1332,615,1265,612])],
+  ["SWG",S2([1335,505,1368,507,1368,637,1330,630])],
+  ["UA9",S2([1082,700,1140,705,1138,775,1082,772])],
+  ["SSB",S2([1150,715,1205,720,1200,830,1090,828,1088,790,1148,786])],
+  ["SEA",S2([1258,720,1300,722,1300,792,1330,792,1330,715,1368,717,1368,850,1255,850])],
+  ["ARC",S2([1488,405,1530,410,1532,488,1600,490,1600,535,1532,535,1525,575,1480,572])],
+  ["",S2([1478,606,1530,606,1530,640,1478,640])],
+  ["CS5",S2([1585,640,1690,645,1688,690,1585,686])],
+  ["CPE",S2([1470,700,1590,708,1585,800,1465,795])],
+  ["ETC",S2([1625,735,1690,740,1683,880,1615,875])],
+  /* West Campus edge */
+  ["WWH",S2([585,900,640,905,640,960,585,957])],
+  ["NUG",S2([282,1018,380,1025,372,1195,268,1190,275,1100])],
+  ["SAG",S2([412,972,505,980,495,1125,402,1118])],
+  /* Dean Keeton to 24th */
+  ["CMB",S2([678,887,730,890,726,1015,675,1012])],
+  ["CMA",S2([742,875,835,880,832,950,740,947])],
+  ["HSM",S2([736,990,830,993,828,1030,735,1028])],
+  ["LTD",S2([890,905,985,905,985,950,890,950])],
+  ["CRD",S2([868,992,905,995,902,1100,862,1098])],
+  ["BLD",S2([972,995,1010,998,1008,1098,968,1098])],
+  ["LCH",S2([738,1058,790,1060,790,1100,738,1098])],
+  ["LFH",S2([748,1132,790,1134,788,1180,746,1178])],
+  ["AND",S2([858,1112,985,1118,982,1162,856,1160])],
+  ["GWB",S2([882,1190,945,1192,942,1245,880,1243])],
+  ["GEA",S2([995,1195,1050,1192,1070,1215,1068,1250,1045,1265,990,1262,975,1240,978,1210])],
+  ["BME",S2([1078,912,1190,918,1188,968,1145,968,1142,1020,1078,1018])],
+  ["BUR",S2([1155,978,1190,978,1190,1060,1112,1060,1112,1030,1155,1030])],
+  ["NMS",S2([1205,922,1368,930,1368,975,1205,968])],
+  ["MBB",S2([1338,988,1368,990,1355,1215,1318,1210])],
+  ["AHG",S2([1232,1002,1315,1008,1305,1150,1250,1148,1252,1060,1228,1058])],
+  ["PHR",S2([1072,1095,1162,1100,1160,1135,1178,1150,1175,1200,1100,1200,1095,1140,1070,1135])],
+  ["FNT",S2([1192,1186,1262,1190,1260,1218,1190,1215])],
+  ["NHB",S2([1088,1217,1345,1238,1340,1282,1085,1268])],
+  ["PMA",S2([1448,960,1510,965,1515,1002,1555,1007,1545,1082,1515,1078,1510,1022,1448,1016])],
+  ["ECJ",S2([1615,970,1700,975,1698,1020,1612,1018])],
+  ["EER",S2([1600,1025,1700,1030,1700,1070,1740,1075,1730,1200,1660,1200,1655,1237,1615,1235,1592,1200])],
+  ["PAT",S2([1432,1148,1530,1150,1528,1210,1430,1206])],
+  ["GLT",S2([1492,1245,1680,1258,1676,1300,1488,1290])],
+  ["ACS",S2([1712,1215,1840,1235,1835,1300,1706,1295])],
+  ["SJG",[1553,438,1698,452,1690,540,1548,532]],
+  ["JON",[1775,298,1850,302,1845,385,1770,382]],
+  ["",[1645,300,1725,305,1720,425,1640,420]],
+  /* 24th to 21st, west of Speedway */
+  ["BIO",[442,578,540,580,540,608,440,606]],
+  ["",[418,610,470,612,468,632,416,630]],
+  ["PAI",[598,585,678,588,700,600,700,690,645,690,648,640,595,612]],
+  ["WEL",[740,590,890,600,885,865,840,865,835,780,800,780,805,720,775,720,772,690,730,690]],
+  ["HMA",[310,632,385,636,383,676,308,672]],
+  ["UNB",[260,570,282,570,286,690,330,700,330,815,222,815,220,690,245,690]],
+  ["FAC",[345,708,455,720,450,830,345,828]],
+  ["MAI",[495,745,530,748,532,780,562,780,564,746,612,755,605,892,575,890,575,860,520,860,518,885,485,880]],
+  ["GEB",[652,740,705,742,704,772,650,770]],
+  ["WCH",[682,785,752,788,750,822,680,820]],
+  ["COM",[668,840,718,843,715,935,664,932]],
+  ["GAR",[657,955,740,958,738,1005,655,1002]],
+  ["WAG",[833,938,865,942,862,1028,828,1027]],
+  ["GOL",[212,880,305,890,302,972,208,968]],
+  ["WMB",[325,898,395,895,415,905,412,962,330,965]],
+  ["SUT",[263,1002,365,1005,363,1037,262,1035]],
+  ["PAR",[392,1012,470,1015,468,1045,390,1043]],
+  ["",[393,1043,420,1043,420,1092,393,1092]],
+  ["CAL",[378,1092,465,1095,463,1125,376,1123]],
+  ["HRH",[380,1130,455,1135,452,1200,372,1196,370,1150]],
+  ["HRC",[197,1082,300,1085,296,1195,195,1192]],
+  ["BAT",[588,1035,665,1038,663,1062,586,1060]],
+  ["MEZ",[618,1062,662,1064,658,1190,612,1188,612,1140,582,1140,582,1110,616,1110]],
+  ["BEN",[578,1190,655,1192,653,1222,575,1220]],
+  ["GSB",[742,1085,770,1090,768,1235,672,1250,676,1155,742,1120]],
+  ["CBA",[775,1065,848,1072,842,1248,765,1245]],
+  ["D21",[152,1258,290,1268,286,1370,148,1362]],
+  ["MULVA",[305,1280,492,1280,492,1476,305,1476]],   /* Mulva Hall construction site */
+  ["",[146,1493,252,1493,252,1575,270,1602,266,1647,144,1616]],  /* RHG / RRH */
+  ["",[319,1499,456,1510,442,1678,306,1661]],   /* ATT / CCG */
+  /* 24th to 21st, east of Speedway */
+  ["POB",[967,607,1065,612,1062,705,963,700]],
+  ["PPE",[1082,607,1185,612,1180,702,1078,698]],
+  ["CS6",[1122,702,1175,705,1172,782,1120,780]],
+  ["PPL",[1225,625,1275,630,1270,800,1190,800,1195,700,1220,700]],
+  ["PPA",[1340,640,1405,645,1402,682,1338,680]],
+  ["",[1295,668,1330,670,1328,770,1292,768]],
+  ["",[1345,705,1380,707,1378,770,1343,768]],
+  ["GDC",[965,720,1115,730,1110,770,1030,770,1030,800,1090,805,1085,825,960,815]],
+  ["EPS",[965,842,1045,845,1043,885,965,882]],
+  ["JGB",[1150,790,1210,795,1210,830,1250,835,1245,880,1145,895,1100,885,1105,800]],
+  ["WIN",[1288,795,1405,800,1435,782,1430,895,1285,885]],
+  ["ART",[1580,690,1690,705,1680,770,1650,762,1630,860,1560,890,1535,880,1545,760,1575,760]],
+  ["TMM",[1683,600,1735,604,1730,665,1680,662]],
+  ["DFA",[1772,815,1835,820,1830,900,1768,895]],
+  ["PAC",[1845,690,1930,695,1930,870,1838,865]],
+  ["BRB",[965,947,1035,950,1033,990,965,988]],
+  ["WCP",[965,1015,1060,1022,1070,965,1130,968,1125,1095,1070,1095,1060,1050,965,1045]],
+  ["RLP",[1160,975,1295,985,1285,1040,1250,1040,1245,1085,1150,1075]],
+  ["TCP",[1415,998,1460,1000,1458,1022,1413,1020]],
+  ["GRE",[968,1115,1110,1118,1150,1150,1150,1220,1120,1240,1100,1285,968,1280]],
+  ["MHD",[1205,1210,1275,1215,1270,1260,1290,1265,1290,1295,1115,1295,1120,1268,1200,1268]],
+  ["UTX",[1370,1045,1410,1050,1400,1200,1385,1230,1330,1225,1320,1110,1360,1105]],
+  /* stadium */
+  ["",[1552,1105,1572,1045,1840,1028,1890,1100,1895,1410,1880,1500,1580,1500,1552,1400]],
+  ["BEL",[1490,1110,1537,1110,1537,1395,1490,1395]],
+  /* south of 21st */
+  ["UTC",[614,1305,700,1326,665,1391,652,1469,604,1418]],
+  ["PCL",[710,1330,765,1394,827,1401,823,1487,745,1550,745,1505,672,1500,668,1470,675,1395]],
+  ["SZB",[617,1538,690,1548,690,1692,679,1692,676,1754,607,1750,614,1589]],
+  ["JES",[968,1345,1040,1350,1050,1560,968,1560]],
+  ["BHD",[1062,1342,1165,1348,1162,1388,1058,1385]],
+  ["RHD",[1182,1362,1300,1372,1296,1405,1178,1398]],
+  ["LDH",[1088,1440,1150,1442,1148,1500,1086,1498]]
+];
+const gbd=el("g",{},svg),gbl=el("g",{},svg);
+/* only buildings at the field sites get a label */
+/* buildings and paths under construction get the hatch */
+const BUILD={MULVA:1,BEL:1,MAI:1,BIO:1,RLP:1};
+const ZONES=[
+  [1100,903,1490,912,1490,936,1100,930],   /* East Mall walkway */
+  [416,-190,430,-190,430,60,416,60]        /* sidewalk along Whitis Ave by Whitis Court */
+];
+const LABELED={DMC:1,KIN:1,BIO:1,MAI:[548,843],BEL:[1513,1330],RLP:1,MULVA:1};
+/* square up a traced outline: snap to a 5px grid, make near-straight edges exactly horizontal/vertical */
+function tidy(a){
+  let p=[];for(let i=0;i<a.length;i+=2)p.push([Math.round(a[i]/5)*5,Math.round(a[i+1]/5)*5]);
+  for(let pass=0;pass<3;pass++)for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length],c=p[i];
+    const dx=Math.abs(q[0]-c[0]),dy=Math.abs(q[1]-c[1]);
+    if(dx<=12&&dy>dx){const m=Math.round((q[0]+c[0])/10)*5;c[0]=q[0]=m;}
+    else if(dy<=12&&dx>dy){const m=Math.round((q[1]+c[1])/10)*5;c[1]=q[1]=m;}}
+  return p.filter((v,i)=>{const w=p[(i+1)%p.length];return v[0]!==w[0]||v[1]!==w[1]});
+}
+/* path with softly rounded corners (r in view units) */
+function soft(p,r=3.5){
+  const P=p.map(([x,y])=>[vx(x),vy(y)]),n=P.length;let o="";
+  for(let i=0;i<n;i++){const a=P[(i-1+n)%n],b=P[i],c=P[(i+1)%n];
+    const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const k1=Math.min(r,l1/2)/l1,k2=Math.min(r,l2/2)/l2;
+    const s1=[b[0]+(a[0]-b[0])*k1,b[1]+(a[1]-b[1])*k1],s2=[b[0]+(c[0]-b[0])*k2,b[1]+(c[1]-b[1])*k2];
+    o+=(i?"L":"M")+s1[0].toFixed(1)+","+s1[1].toFixed(1)+"Q"+b[0].toFixed(1)+","+b[1].toFixed(1)+" "+s2[0].toFixed(1)+","+s2[1].toFixed(1);}
+  return o+"Z";
+}
+/* area-weighted centroid, so labels sit in the middle of the shape */
+function centroid(p){let A=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const [x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length],f=x0*y1-x1*y0;A+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f;}
+  return Math.abs(A)<1?p[0]:[cx/(3*A),cy/(3*A)];}
+BLD.forEach(([code,a])=>{const p=tidy(a);el("path",{d:soft(p),class:"bldg"+(BUILD[code]?" build":LABELED[code]?" site":"")},gbd);
+  const L=LABELED[code];if(L){const [cx,cy]=Array.isArray(L)?L:centroid(p);
+    txt(gbl,{x:vx(cx),y:vy(cy),class:"blabel","text-anchor":"middle","dominant-baseline":"central"},code);}});
+ZONES.forEach(a=>el("path",{d:soft(tidy(a),2),class:"bldg build"},gbd));
+/* courtyards, field, water, Tower */
+el("path",{d:soft(tidy(S2([738,592,822,592,822,672,738,672]))),class:"lawn"},gbd);
+el("path",{d:soft(tidy([238,905,282,908,280,948,236,945])),class:"lawn"},gbd);
+el("path",{d:soft(tidy([1622,1160,1752,1160,1752,1385,1622,1385]),8),class:"lawn"},gbd);
+{const x=vx(1687),y=vy(1272);txt(gbl,{x,y,class:"slabel","text-anchor":"middle","dominant-baseline":"central",transform:`rotate(-90 ${x} ${y})`},"DKR Stadium");}
+el("circle",{cx:vx(515),cy:vy(1225),r:9,class:"fountain"},gbd);
+el("path",{d:soft(tidy([1132,1222,1185,1222,1185,1258,1132,1258])),class:"fountain"},gbd);
+el("ellipse",{cx:vx(1205),cy:vy(1125),rx:16,ry:13,class:"fountain"},gbd);
+el("circle",{cx:vx(1583),cy:vy(400),r:12,class:"bldg"},gbd);
+el("path",{d:soft(tidy([530,790,565,790,565,825,530,825]),2),class:"tower"},gbd);
+svg.appendChild(gsl);svg.appendChild(gt);
+
+/* north arrow + 100 m scale bar */
+const gn=el("g",{transform:`translate(${W-40},${H-120})`},svg);
+el("path",{d:"M0,-30 L10,8 L0,0 L-10,8 Z",class:"ink"},gn);
+txt(gn,{x:0,y:26,class:"tick","text-anchor":"middle"},"N");
+const px100=100*PXM;
+const gsb=el("g",{transform:`translate(${W-30-px100*2},${H-36})`},svg);
+el("rect",{x:0,y:0,width:px100,height:6,class:"ink"},gsb);
+el("rect",{x:px100,y:0,width:px100,height:6,class:"inkline"},gsb);
+txt(gsb,{x:0,y:-6,class:"tick"},"0");
+txt(gsb,{x:px100,y:-6,class:"tick","text-anchor":"middle"},"100");
+txt(gsb,{x:px100*2,y:-6,class:"tick","text-anchor":"end"},"200 m");
+
+/* pins */
+const gp=el("g",{},svg);
+SITES.forEach((s,i)=>(s.extra||[]).forEach(e=>{
+  const g=el("g",{class:"pin minor",tabindex:0,role:"button","aria-label":`${s.name}, ${e.label}`,transform:`translate(${X(e.lon)},${Y(e.lat)})`},gp);
+  el("circle",{r:9,class:"dot"},g); txt(g,{class:"num small",y:0},(i+1)+"b");
+  g.addEventListener("click",()=>select(s.id));
+  g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(s.id)}});
+  (s.minor=s.minor||[]).push(g);
+}));
+SITES.forEach((s,i)=>{
+  const x=s.mapAt?vx(s.mapAt[0]):X(s.lon),y=s.mapAt?vy(s.mapAt[1]):Y(s.lat);
+  const g=el("g",{class:"pin",tabindex:0,role:"button","aria-label":`${s.name}, site ${i+1}`,"data-id":s.id,transform:`translate(${x},${y})`},gp);
+  ["r1","r2","r3"].forEach(r=>el("circle",{r:58,class:"ring "+r},g));
+  el("circle",{r:15,class:"dot"},g);
+  txt(g,{class:"num",y:0},i+1);
+  const left=s.labelSide==="left";
+  txt(g,{x:left?-24:24,y:7,class:"plabel","text-anchor":left?"end":"start"},s.name);
+  s.node=g;
+});
+
+/* ---- helpers ---- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pend=t=>`<span class="pending">${t}</span>`;
+function waveSVG(seed){let r=seed*9301+49297,out="";for(let i=0;i<48;i++){r=(r*9301+49297)%233280;const h=6+(r/233280)*34*(0.5+0.5*Math.sin(i/5+seed));out+=`<rect x="${i*4.2}" y="${((46-h)/2).toFixed(1)}" width="2.6" height="${h.toFixed(1)}"/>`;}return `<svg class="wave" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;}
+
+/* ---- hover preview ---- */
+const preview=document.getElementById("preview"),mapbox=document.getElementById("mapbox");
+function showPreview(s,i){
+  const v=s.media&&s.media[0];
+  const media=v?`<video src="${esc(v.preview)}" muted autoplay loop playsinline></video>`:waveSVG(i+1);
+  const meta=s.peak!=null?`Peak ${s.peak} · Avg ${s.avg} dBFS`:s.date?`Recorded ${esc(s.date)}`:"Recording pending";
+  preview.innerHTML=`<div class="pt">${esc(s.name)}</div>${media}<div class="pm">${meta} · select to open</div>`;
+  preview.hidden=false;
+  const r=s.node.querySelector(".dot").getBoundingClientRect(),m=mapbox.getBoundingClientRect();
+  let left=r.right-m.left+12, top=r.top-m.top-20;
+  if(left+230>m.width) left=r.left-m.left-232;
+  preview.style.left=Math.max(6,left)+"px"; preview.style.top=Math.max(6,top)+"px";
+}
+const hidePreview=()=>{preview.hidden=true;preview.innerHTML="";};
+
+/* ---- detail panel ---- */
+const panel=document.getElementById("panel"),detail=document.getElementById("detail"),index=document.getElementById("index");
+function mediaBlock(s){
+  if(!s.media||!s.media.length) return `<div class="media">Field recording goes here</div>`;
+  return s.media.map((v,k)=>`<figure class="clip">
+      <div class="media has"><video id="vid-${s.id}-${k}" src="${esc(v.src)}" controls playsinline preload="metadata"></video></div>
+      <figcaption>${s.media.length>1?`<b>Recording ${k+1}</b> · `:""}${esc(v.caption)}</figcaption></figure>`).join("");
+}
+function select(id){
+  const i=SITES.findIndex(s=>s.id===id),s=SITES[i];
+  SITES.forEach(t=>{t.node.classList.toggle("active",t.id===id);(t.minor||[]).forEach(m=>m.classList.toggle("active",t.id===id));});
+  index.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+  const when=s.date?`${esc(s.date)}${s.time?`<small>${esc(s.time)}</small>`:""}`:"—";
+  panel.innerHTML=`
+    <div class="ph"><span class="idx">Site ${String(i+1).padStart(2,"0")} of ${SITES.length}</span>
+      <h2>${esc(s.name)}</h2><span class="coord">${s.extra?"Rec 1: ":""}${s.lat.toFixed(5)}° N, ${Math.abs(s.lon).toFixed(5)}° W${(s.extra||[]).map(e=>`<br>Rec 2: ${e.lat.toFixed(5)}° N, ${Math.abs(e.lon).toFixed(5)}° W`).join("")}</span></div>
+    <dl class="readings">
+      <div><dt>Recorded</dt><dd>${when}</dd></div>
+      <div><dt>Peak <span class="unit">dBFS</span></dt><dd>${s.peak??"—"}${s.peak2?`<small>Rec 2: ${s.peak2}</small>`:""}</dd></div>
+      <div><dt>Avg <span class="unit">dBFS</span></dt><dd>${s.avg??"—"}${s.avg2?`<small>Rec 2: ${s.avg2}</small>`:""}</dd></div>
+    </dl>
+    <p class="lvlnote">Measurements in dBFS (decibels relative to full scale) were taken on an iPhone 17 and are relative to the phone, not independently captured.</p>
+    <section class="sec"><h3>Field recording${s.media&&s.media.length>1?"s":""}</h3>${mediaBlock(s)}</section>`;
+  detail.innerHTML=`
+    <section class="sec"><h3>Listening notes</h3>${s.notes?[].concat(s.notes).map(t=>`<p>${esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>`).join(""):`<p>${pend("Layers of sound, who is present, and how people react.")}</p>`}</section>
+    <section class="sec"><h3>Interview</h3>${s.quotes.length?`${s.interviewee?`<p class="who">${esc(s.interviewee)}</p>`:""}${s.quotes.map(q=>`<blockquote>“${esc(q.text)}”${q.who?`<cite>${esc(q.who)}</cite>`:""}</blockquote>`).join("")}`:`<p>${pend("Transcribed excerpts will appear here.")}</p>`}</section>
+    <section class="sec"><h3>UT advisories &amp; ADA</h3>${s.advisory?`<p class="adv-title"><b>${esc(s.advisory.project)}</b>${s.advisory.dates?`<span>${esc(s.advisory.dates)}</span>`:""}</p>
+      <p>${esc(s.advisory.summary)}</p>
+      ${s.advisory.impacts.length?`<dl class="adv">${s.advisory.impacts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
+      <p class="adv-src">Source: UT Austin Planning, Design and Construction, “Construction Advisory”</p>`:`<p>${pend("Construction advisory and accessibility notes for this site.")}</p>`}</section>`;
+}
+
+SITES.forEach((s,i)=>{
+  const b=document.createElement("button");b.type="button";b.id="site-"+s.id;b.dataset.id=s.id;
+  b.innerHTML=`<b>${i+1}</b>${esc(s.name)}`;b.onclick=()=>select(s.id);index.appendChild(b);
+  s.node.addEventListener("mouseenter",()=>showPreview(s,i));
+  s.node.addEventListener("mouseleave",hidePreview);
+  s.node.addEventListener("click",()=>{hidePreview();select(s.id)});
+  s.node.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(s.id)}});
+});
+select("tower");
+</script>
+</body>
+</html>
